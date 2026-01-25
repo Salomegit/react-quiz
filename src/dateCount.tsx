@@ -1,77 +1,59 @@
 import { useReducer, useState } from "react";
 
 function DateCounter() {
-  // const [count, setCount] = useState(0);
 
-  function reducer(state:any,action:any) {
-  console.log("reducer", state, action);
-  if (action.type === "inc") {
-    return state + action.payload;
+  function reducer(state: State, action: Action) {
+    console.log("reducer", state, action);
+    const { type } = action;
+    switch (type) {
+      case 'inc':
+        const newCount = state.count + 1;
+        const hasError = newCount > 5;
+        return {
+          ...state, count: hasError ? state.count : newCount,
+          error: hasError ? "Count cannot be more than 5" : null
+        }
+
+      case 'dec':
+        const newCountDec = state.count - 1;
+        const hasErrorDec = newCountDec < 0;
+
+        return {
+          ...state, count: hasErrorDec ? state.count : newCountDec,
+          error: hasErrorDec ? "Count cannot be less than 0" : null
+        }
+      //;
+
+      default:
+        return state;
+    }
+
+
+
+
   }
-  if (action.type === "dec") {
-    return state + action.payload;
-  } 
-  if (action.type === "setCount") {
-    return action.payload;
-  }}
 
-  const [ count, dispatch] = useReducer( reducer, 0)
-  const [step, setStep] = useState(1);
+  interface State {
+    count: number;
+    error: string | null
+  }
 
-  // This mutates the date object.
-  const date = new Date("june 21 2027");
-  date.setDate(date.getDate() + count);
+  interface Action {
+    type: 'inc' | 'dec';
 
-  const dec = function () {
-    dispatch({type:"dec",payload:-1})
-    // setCount((count) => count - 1);
-    // setCount((count) => count - step);
-  };
+  }
 
-  const inc = function () {
-    dispatch({
-      type:"inc",payload:1
-    })
-  
-  };
 
-  const defineCount = function (e: { target: { value: any; }; }) {
-  dispatch( {type:"inc",payload:Number(e.target.value) })
-  };
 
-  const defineStep = function (e: { target: { value: any; }; }) {
-    setStep(Number(e.target.value));
-  };
+  const [state, dispatch] = useReducer(reducer, { count: 0, error: null })
 
-  const reset = function () {
-    // setCount(0);
-    setStep(1);
-  };
 
   return (
     <div className="counter">
-      <div>
-        <input
-          type="range"
-          min="0"
-          max="10"
-          value={step}
-          onChange={defineStep}
-        />
-        <span>{step}</span>
-      </div>
-
-      <div>
-        <button onClick={dec}>-</button>
-        <input value={count} onChange={defineCount} />
-        <button onClick={inc}>+</button>
-      </div>
-
-      <p>{date.toDateString()}</p>
-
-      <div>
-        <button onClick={reset}>Reset</button>
-      </div>
+      <h1>Count: {state.count} </h1>
+      {state.error && <h3 style={{ color: 'red' }}>{state.error}</h3>}
+      <button onClick={() => dispatch({ type: 'inc' })}>Increment</button>
+      <button onClick={() => dispatch({ type: 'dec' })}>Decrement</button>
     </div>
   );
 }
